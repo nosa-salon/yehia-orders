@@ -384,7 +384,7 @@ function listen(){
         updateDoc(doc(db,'staff',d.id),{role:boss?'':'manager'}).then(()=>toast('اتحفظ'),e=>toast(why(e)))};
       const pay=el('button','',d.data().canPay?'يأكد وصول المبلغ: ✓ (دوس يتشال)':'يأكد وصول المبلغ: ✗ (دوس يتفعّل)');
       pay.onclick=()=>updateDoc(doc(db,'staff',d.id),{canPay:!d.data().canPay}).then(()=>toast('اتحفظ'),e=>toast(why(e)));
-      if(boss){if(owner)r.append(m,x)}else r.append(pay,...(owner?[m]:[]),x);
+      if(d.id!==auth.currentUser.email.toLowerCase()){if(boss)r.append(m,x);else r.append(pay,m,x)}
       return r})));
   }
 }
