@@ -3,20 +3,25 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function manager() { return owner() || (staff() && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.get('role', '') == 'manager'); }
-    function owner() { return signedIn() && request.auth.token.email == 'PUT_MANAGER_EMAIL'; }
+    function owner() { return signedIn() && request.auth.token.email == 'elgndy6776@gmail.com'; }
     function staff() { return signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.token.email)); }
     function member() { return manager() || staff(); }
+    function isBoss(data) { return data.get('role', '') == 'manager'; }
+    function canPay() { return manager() || (staff() && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.get('canPay', false) == true); }
 
     match /staff/{email} {
-      allow get: if owner() || (signedIn() && request.auth.token.email == email);
-      allow list, write: if owner();
+      allow get: if manager() || (signedIn() && request.auth.token.email == email);
+      allow list: if manager();
+      allow create: if owner() || (manager() && !isBoss(request.resource.data));
+      allow update: if owner() || (manager() && !isBoss(resource.data) && !isBoss(request.resource.data));
+      allow delete: if owner() || (manager() && !isBoss(resource.data));
     }
     match /requests/{email} {
       allow create, update: if signedIn() && request.auth.token.email == email
         && request.resource.data.keys().hasOnly(['name', 'phone', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
-      allow read, delete: if owner();
+      allow read, delete: if manager();
     }
     match /settings/{id} {
       allow read: if member();
@@ -25,7 +30,9 @@ service cloud.firestore {
     match /orders/{id} {
       allow read: if member();
       allow create: if manager() || (staff() && request.resource.data.received == false);
-      allow update: if manager() || (staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['received', 'receivedAt', 'atBranch', 'atBranchAt', 'payOk', 'payOkAt']));
+      allow update: if manager() || (staff() && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['received', 'receivedAt', 'atBranch', 'atBranchAt'])
+        || (canPay() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['received', 'receivedAt', 'atBranch', 'atBranchAt', 'payOk', 'payOkAt']))));
       allow delete: if manager();
     }
     match /private/{id} {
