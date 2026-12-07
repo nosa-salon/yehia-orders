@@ -68,9 +68,13 @@ th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 18px;border-radius:99px;max-width:90%;z-index:20}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
 
-select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px}</style></head><body>
+select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px}
+#help h3{margin:16px 0 4px;font-size:16px;color:var(--brand)}
+#help ol,#help ul{margin:0;padding-inline-start:22px}
+#help li{margin:3px 0}
+#help .tip{background:var(--card);border:1px dashed var(--gold);border-radius:10px;padding:6px 10px;margin-top:8px}</style></head><body>
 <main id="login">
-  <header><h1>✨ أوردرات يحيى كوزمتكس</h1></header>
+  <header><h1>✨ أوردرات يحيى كوزمتكس</h1><button type="button" class="helpOpen">❓ شرح</button></header>
   <button type="button" class="primary" id="install2" style="width:100%;margin-bottom:12px" hidden>📲 تثبيت التطبيق</button>
   <form id="loginForm" novalidate><label>الإيميل<input id="lEmail" type="email" autocomplete="username" dir="ltr"></label>
   <label>الباسورد<input id="lPass" type="password" autocomplete="current-password" dir="ltr"></label>
@@ -80,7 +84,7 @@ select{width:100%;background:var(--card);border:1px solid var(--line);border-rad
   <div id="joinDone" hidden><p><strong>طلبك اتسجل ✓</strong><br>ابلغ الإدارة، وبعد الموافقة ادخل بالإيميل والباسورد.</p><div class="row"><a class="btn" id="joinWa" target="_blank" rel="noopener">إبلاغ الإدارة على واتساب</a><button type="button" id="joinLogin">رجوع للدخول</button></div></div>
 </main>
 <main id="app" hidden>
-  <header><h1>✨ أوردرات يحيى</h1><div class="row"><button id="install" hidden>تثبيت التطبيق</button><button id="logout">خروج</button><button class="primary" id="add">+ أوردر جديد</button></div></header>
+  <header><h1>✨ أوردرات يحيى</h1><div class="row"><button id="install" hidden>تثبيت التطبيق</button><button type="button" class="helpOpen">❓ شرح</button><button id="logout">خروج</button><button class="primary" id="add">+ أوردر جديد</button></div></header>
   <div id="who" class="muted"></div>
   <section id="dash" hidden></section>
   <details id="factoryBox" hidden><summary id="factoryTitle">🏭 شاشة المصنع</summary><div id="factoryList"></div></details>
@@ -118,6 +122,54 @@ select{width:100%;background:var(--card);border:1px solid var(--line);border-rad
     <div class="row"><button class="primary" id="save" type="submit">حفظ الأوردر</button><button type="button" id="cancel">إلغاء</button></div>
   </form>
 </dialog>
+<dialog id="help">
+  <div class="row between"><h2>❓ شرح الاستخدام</h2><button type="button" id="closeHelp">إغلاق</button></div>
+
+  <h3>1) الدخول</h3>
+  <ul>
+    <li>اكتب الإيميل والباسورد ودوس «دخول».</li>
+    <li>لو أول مرة: دوس «أدمن جديد؟ طلب انضمام»، اكتب بياناتك، وبعدين ابلغ الإدارة على واتساب. ادخل بعد ما يوافقوا عليك.</li>
+    <li>دوس «تثبيت التطبيق» عشان يبقى أيقونة على موبايلك.</li>
+  </ul>
+
+  <h3>2) تسجيل أوردر جديد</h3>
+  <ol>
+    <li>دوس «+ أوردر جديد».</li>
+    <li>الصق رسالة تأكيد الحجز في الخانة الأولى وهيملا البيانات لوحده، أو اكتب الاسم والرقم بنفسك.</li>
+    <li>اكتب المنتجات وعددها، والمبلغ المدفوع، ومكان الاستلام.</li>
+    <li>لو العميلة حولت فلوس: اكتب الرقم المحول منه واختار الرقم المحول إليه، وارفع سكرين الدفع.</li>
+    <li>دوس «حفظ الأوردر».</li>
+  </ol>
+
+  <h3>3) البحث عن عميل</h3>
+  <ul>
+    <li>اكتب رقم العميلة كامل، أو أول 3 حروف من اسمها.</li>
+    <li>هيظهرلك العميل اللي بحثت عنه بس، بتفاصيله وسكرين الدفع.</li>
+  </ul>
+
+  <h3>4) على كل أوردر</h3>
+  <ul>
+    <li><b>تم الاستلام:</b> دوسه لما العميلة تستلم. وتقدر ترجعه «لسه» لو غلطت.</li>
+    <li><b>وصل المبلغ ✓:</b> بيظهر للأدمن اللي الإدارة مدياله الصلاحية دي بس.</li>
+    <li><b>سكرين الدفع:</b> بيفتح صورة التحويل.</li>
+    <li><b>صورة للواتساب:</b> بيعمل صورة الأوردر وتبعتها للعميلة أو للجروب أو لرقم التحويل.</li>
+  </ul>
+  <p class="tip">الأزرار اللي فوق القايمة (لسه ما استلمش / استلم / تحويل لسه ما اتأكدش / الكل) بتفلتر الأوردرات.</p>
+
+  <div class="adm">
+    <h3>للإدارة فقط</h3>
+    <ul>
+      <li><b>طلبات الانضمام:</b> دوس «موافقة» أو «رفض» على كل طلب.</li>
+      <li><b>حسابات الأدمن:</b> أضف أدمن بإيميل وباسورد، أو ألغي صلاحيته. زرار «يأكد وصول المبلغ» بيحدد مين يقدر يضغط «وصل المبلغ».</li>
+      <li><b>⚙️ الإعدادات:</b> أرقام التحويل والفروع.</li>
+      <li><b>🏭 شاشة المصنع:</b> الأوردرات اللي في المصنع واللي في الفروع، وزرار «سلمته للفرع».</li>
+      <li><b>لوحة الإدارة:</b> الأرقام والإحصائيات.</li>
+      <li><b>تعديل وحذف:</b> على كل أوردر. الحذف بيطلب تأكيد.</li>
+    </ul>
+  </div>
+
+  <p class="tip">لازم يكون في نت عشان يتحفظ أي تعديل. لو ظهرلك «مفيش نت» اتأكد من الاتصال وجرب تاني.</p>
+</dialog>
 <dialog id="viewer"><button id="closeViewer">إغلاق</button><img id="big" alt="سكرين الدفع"></dialog>
 <dialog id="share"><div class="row between"><h2>صورة الأوردر</h2><button id="closeShare">إغلاق</button></div><img id="shareImg" alt="صورة الأوردر كاملة">
 <p class="muted">دوس «مشاركة الصورة» واختار واتساب، وبعدين العميلة أو جروب الحجز أو أي حد.</p>
@@ -136,5 +188,15 @@ select{width:100%;background:var(--card);border:1px solid var(--line);border-rad
     var u=navigator.userAgent;
     alert(/iPhone|iPad|iPod/.test(u)?'على الآيفون: افتح الرابط في Safari، دوس زرار المشاركة، واختار «إضافة إلى الشاشة الرئيسية».':/FBAN|FBAV|Instagram|; wv\)/.test(u)?'افتح الرابط في Chrome الأول، وبعدين دوس «تثبيت التطبيق».':'لو التطبيق متثبت قبل كده هتلاقيه في قايمة التطبيقات. لو لأ: دوس ⋮ في Chrome واختار «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».');
   }});
+})()</script>
+<script>(function(){
+  var d=document.getElementById('help');
+  document.querySelectorAll('.helpOpen').forEach(function(b){b.onclick=function(){
+    var cfg=document.getElementById('cfgBox'),admin=!!cfg&&!cfg.hidden;
+    d.querySelectorAll('.adm').forEach(function(x){x.hidden=!admin});
+    d.showModal();d.scrollTop=0;
+  }});
+  document.getElementById('closeHelp').onclick=function(){d.close()};
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
 })()</script>
 <script type="module" src="app.js"></script></body></html>
