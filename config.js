@@ -1,9 +1,9 @@
 export const firebaseConfig = {
-  apiKey: "PUT_API_KEY",
-  authDomain: "PUT_PROJECT_ID.firebaseapp.com",
-  projectId: "PUT_PROJECT_ID",
-  storageBucket: "PUT_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PUT_SENDER_ID",
-  appId: "PUT_APP_ID"
+  apiKey: "AIzaSyDduTCfPtgVWZ2aTZVLoKPjrDOwzBXXFlE",
+  authDomain: "yehia-orders.firebaseapp.com",
+  projectId: "yehia-orders",
+  storageBucket: "yehia-orders.firebasestorage.app",
+  messagingSenderId: "469291092550",
+  appId: "1:469291092550:web:178ae70389eb6b35535847"
 };
-export const MANAGER_EMAIL = 'PUT_MANAGER_EMAIL';
+export const MANAGER_EMAIL = 'elgndy6776@gmail.com';
