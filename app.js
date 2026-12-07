@@ -205,7 +205,7 @@ function card(o,reveal){
   t.onclick=async()=>{if(!navigator.onLine)return toast('مفيش نت');t.disabled=true;const patch={received:!o.received,receivedAt:o.received?null:Date.now()};
     try{await updateDoc(doc(db,'orders',o.id),patch);patchFound(o.id,patch);toast('اتحفظ')}catch(e){toast(why(e));t.disabled=false}};
   acts.append(t);
-  if(reveal&&o.to){const p=el('button','',o.payOk?'رجّع «المبلغ لسه»':'وصل المبلغ ✓');p.onclick=async()=>{if(!navigator.onLine)return toast('مفيش نت');p.disabled=true;const patch={payOk:!o.payOk,payOkAt:o.payOk?null:Date.now()};
+  if(reveal&&o.to&&canPay){const p=el('button','',o.payOk?'رجّع «المبلغ لسه»':'وصل المبلغ ✓');p.onclick=async()=>{if(!navigator.onLine)return toast('مفيش نت');p.disabled=true;const patch={payOk:!o.payOk,payOkAt:o.payOk?null:Date.now()};
     try{await updateDoc(doc(db,'orders',o.id),patch);patchFound(o.id,patch);toast('اتحفظ')}catch(e){toast(why(e));p.disabled=false}};acts.append(p)}
   if(admin&&!o.received){const f=el('button','',o.atBranch?'رجّعه للمصنع':'سلمته للفرع');f.onclick=()=>setBranch([o.id],!o.atBranch,f);acts.append(f)}
   if(reveal){
@@ -378,11 +378,14 @@ function listen(){
         catch(x){toast(why(x));yes.disabled=no.disabled=false}};
       yes.onclick=run(true);no.onclick=run(false);acts.append(yes,no);c.append(acts);return c;
     }))});
-    sub(collection(db,'staff'),s=>$('staffList').replaceChildren(...s.docs.map(d=>{const r=el('div','row between');r.append(el('span','phone',(d.data().role==='manager'?'✨ إدارة · ':'')+(d.data().name?d.data().name+' · ':'')+d.id));const x=el('button','danger','إلغاء صلاحيته');
+    sub(collection(db,'staff'),s=>$('staffList').replaceChildren(...s.docs.map(d=>{const r=el('div','row between');r.append(el('span','phone',(d.data().role==='manager'?'✨ إدارة · ':d.data().canPay?'💰 ':'')+(d.data().name?d.data().name+' · ':'')+d.id));const x=el('button','danger','إلغاء صلاحيته');
       x.onclick=()=>deleteDoc(doc(db,'staff',d.id)).catch(e=>toast(why(e)));const boss=d.data().role==='manager',m=el('button','',boss?'رجّعه أدمن عادي':'خليه إدارة');let sure=false;
       m.onclick=()=>{if(!boss&&!sure){sure=true;m.textContent='تأكيد؟ هيشوف كل الأرقام';setTimeout(()=>{sure=false;m.textContent='خليه إدارة'},4000);return}
         updateDoc(doc(db,'staff',d.id),{role:boss?'':'manager'}).then(()=>toast('اتحفظ'),e=>toast(why(e)))};
-      if(d.id!==auth.currentUser.email.toLowerCase())r.append(m,x);return r})));
+      const pay=el('button','',d.data().canPay?'يأكد وصول المبلغ: ✓ (دوس يتشال)':'يأكد وصول المبلغ: ✗ (دوس يتفعّل)');
+      pay.onclick=()=>updateDoc(doc(db,'staff',d.id),{canPay:!d.data().canPay}).then(()=>toast('اتحفظ'),e=>toast(why(e)));
+      if(boss){if(owner)r.append(m,x)}else r.append(pay,...(owner?[m]:[]),x);
+      return r})));
   }
 }
 $('more').onclick=()=>{size+=300;listen()};
@@ -407,7 +410,7 @@ $('loginForm').onsubmit=async e=>{
 // reload on logout so nothing stays in memory for the next user
 $('logout').onclick=async()=>{await signOut(auth);location.reload()};
 $('loginBtn').disabled=$('joinOpen').disabled=false;$('boot').hidden=true;
-let owner=false,myName='';
+let owner=false,canPay=false,myName='';
 const joinView=v=>{$('loginForm').hidden=$('joinOpen').hidden=v!=='login';$('joinForm').hidden=v!=='form';$('joinDone').hidden=v!=='done'};
 $('joinOpen').onclick=()=>joinView('form');
 $('joinBack').onclick=$('joinLogin').onclick=()=>joinView('login');
@@ -431,9 +434,9 @@ $('joinForm').onsubmit=async e=>{
 };
 onAuthStateChanged(auth,async user=>{
   if(!user){$('login').hidden=false;$('app').hidden=true;return}
-  const email=user.email.toLowerCase();admin=owner=email===MANAGER_EMAIL.toLowerCase();
+  const email=user.email.toLowerCase();admin=owner=canPay=email===MANAGER_EMAIL.toLowerCase();
   if(!admin){
-    try{const s=await getDoc(doc(db,'staff',email));if(!s.exists())throw {code:'not-approved'};admin=s.data().role==='manager';myName=s.data().name||''}
+    try{const s=await getDoc(doc(db,'staff',email));if(!s.exists())throw {code:'not-approved'};admin=s.data().role==='manager';canPay=admin||s.data().canPay===true;myName=s.data().name||''}
     catch(e){await signOut(auth);$('loginErr').textContent=e.code==='not-approved'||e.code==='permission-denied'?'الحساب لسه ما اتفعلش. استنى موافقة الإدارة':why(e);return}
   }
   $('login').hidden=true;$('app').hidden=false;$('staffBox').hidden=!admin;$('cfgBox').hidden=!admin;$('who').textContent=(admin?'الإدارة':'أدمن')+' · '+email;
